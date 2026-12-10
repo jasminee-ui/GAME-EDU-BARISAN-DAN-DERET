@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ular Tangga Barisan Deret</title>
+<meta name="claude:search" content="Permainan papan ular tangga interaktif untuk 2 sampai 4 pemain. Pemain melempar dadu lalu harus menjawab soal pilihan ganda A sampai E tentang barisan dan deret aritmetika dan geometri agar bidak boleh jalan. Tampilan retro Y2K bergaya scrapbook: langit biru, bukit rumput, jendela komputer lawas, catatan tempel. Mirip kuis matematika atau game belajar kelas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@600;700&family=Nunito:wght@400;700;800&family=Silkscreen:wght@400;700&display=swap">
+<style>
+:root {
+  /* Layout: scrapbook desktop. Langit dan bukit tetap di belakang. Kiri papan kertas berselotip, kanan tumpukan jendela OS retro. */
+  --sky-1: #7fbcf0;
+  --sky-2: #d3e9fb;
+  --grass-1: #8aac3f;
+  --grass-2: #5f8a2e;
+  --paper: #f4f1e7;
+  --paper-2: #e4e0d1;
+  --ink: #141414;
+  --ink-soft: rgba(20, 20, 20, 0.6);
+  --lime: #e4f26b;
+  --blue: #2a5bff;
+  --sticky: #fff1a0;
+  --pink: #ff6fbf;
+  --sky-blue: #8ec5ff;
+  --good: #1f7a1f;
+  --bad: #c2257a;
+  --font-display: 'Archivo Black', 'Arial Black', Impact, sans-serif;
+  --font-pixel: 'Silkscreen', 'Courier New', monospace;
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--sky-2);
+  color: var(--ink);
+  font: 16px/1.5 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 22px 56px;
+}
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 62%, #eaf5fd 100%); }
+.cloud { position: absolute; width: 150px; height: 42px; background: #fff; border-radius: 42px; opacity: 0.95; }
+.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 66px; height: 66px; left: 20px; top: -32px; }
+.cloud::after { width: 50px; height: 50px; left: 80px; top: -22px; }
+.c1 { top: 7%; left: 5%; }
+.c2 { top: 17%; right: 9%; transform: scale(1.3); }
+.c3 { top: 44%; left: 46%; transform: scale(0.8); opacity: 0.8; }
+.hill { position: absolute; left: -10%; right: -10%; bottom: -8vh; height: 30vh; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.h1 { background: var(--grass-1); left: -25%; right: 30%; }
+.h2 { background: var(--grass-2); left: 25%; right: -20%; height: 24vh; }
+
+.wrap { max-width: 1240px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; }
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px 28px; margin-bottom: 26px; }
+.top > div { min-width: 0; }
+.pill { display: inline-block; font: 700 0.72rem/1 var(--font-pixel); text-transform: uppercase; letter-spacing: 0.04em; background: var(--lime); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 12px; color: var(--ink); }
+h1 { margin-top: 12px; font-size: clamp(2.8rem, 9vw, 5.4rem); line-height: 1; font-style: italic; letter-spacing: -0.035em; padding: 0 0.12em 0.08em 0.04em; color: var(--blue); background: linear-gradient(180deg, #1c46ff 0%, #5d9bff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 3px 0 rgba(255, 255, 255, 0.85)); }
+.sub { margin: 6px 0 0; font: 400 clamp(1.1rem, 3.4vw, 1.7rem)/1.2 var(--font-display); text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 0.35em; align-items: center; }
+.sub mark { background: #d6d6d6; color: var(--ink); border: 2px solid var(--ink); padding: 0 0.3em; transform: rotate(-2deg); display: inline-block; }
+.lede { margin: 12px 0 0; max-width: 52ch; font-weight: 700; color: #0f2a52; }
+.deco { display: flex; align-items: flex-start; gap: 6px; }
+.doodle { width: 92px; height: 92px; flex: none; }
+.sticky { margin-top: 10px; background: var(--sticky); border: 2px solid var(--ink); padding: 12px 16px 14px; font: 700 1.5rem/1.1 var(--font-hand); transform: rotate(3.5deg); box-shadow: 4px 6px 0 rgba(20, 20, 20, 0.18); text-align: center; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Papan */
+.frame { position: relative; background: var(--paper); border: 2px solid var(--ink); border-bottom: 0; padding: 8px; border-radius: 16px 16px 0 0; }
+.frame::before { content: ""; position: absolute; top: -13px; left: 50%; width: 100px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: rgba(228, 242, 107, 0.85); border: 1.5px solid rgba(20, 20, 20, 0.45); z-index: 4; }
+.board { position: relative; aspect-ratio: 1; container-type: inline-size; border: 2px solid var(--ink); background: #fff; }
+.grid { position: absolute; inset: 0; display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr); }
+.cell { position: relative; border: 1px solid rgba(20, 20, 20, 0.16); }
+.cell.l1 { background: #dcecff; }
+.cell.l2 { background: #f3f9c4; }
+.cell.l3 { background: #ffdcee; }
+.cell .n { position: absolute; left: 8%; top: 6%; font: 700 max(8px, 2.1cqw)/1 var(--font-pixel); color: var(--ink-soft); }
+.cell.fin { background: var(--lime); }
+.cell.fin .n { color: var(--ink); }
+.cell .tag { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; font: 700 max(7px, 1.7cqw)/1 var(--font-pixel); text-transform: uppercase; color: var(--ink); }
+#overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lad { stroke: var(--ink); stroke-width: 4; opacity: 0.95; }
+.rung { stroke: var(--ink); stroke-width: 3.2; opacity: 0.95; }
+.snk { stroke: var(--pink); stroke-width: 11; opacity: 0.95; }
+.snk-dots { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 0.1 13; opacity: 0.9; }
+.snk-head { fill: var(--pink); stroke: var(--ink); stroke-width: 2.5; }
+.snk-eye { fill: var(--ink); stroke: none; }
+.token { position: absolute; z-index: 3; width: max(3.7cqw, 17px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; font: 400 max(2.2cqw, 10px)/1 var(--font-display); color: var(--ink); background: var(--c); border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); transition: left 0.2s ease, top 0.2s ease; }
+.token.active { outline: 3px solid var(--blue); outline-offset: 3px; }
+.ledge { height: 46px; background: var(--lime); border: 2px solid var(--ink); border-radius: 0 0 16px 16px; display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; font: 700 0.8rem var(--font-pixel); text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 0 10px 18px rgba(20, 40, 90, 0.2); }
+.legend { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.legend li { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: 0.84rem; }
+.sw { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ink); flex: none; }
+.sw.l1 { background: #b9d9ff; }
+.sw.l2 { background: #e4f26b; }
+.sw.l3 { background: #ffb3d9; }
+
+/* Jendela */
+.panel { display: grid; gap: 22px; min-width: 0; }
+.window { background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 12px 24px rgba(20, 40, 90, 0.22); overflow: hidden; min-width: 0; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; background: var(--paper-2); border-bottom: 2px solid var(--ink); }
+summary.bar { cursor: pointer; list-style: none; }
+summary.bar::-webkit-details-marker { display: none; }
+details.window:not([open]) > summary.bar { border-bottom: 0; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.dots i:first-child { background: var(--pink); }
+.dots i:nth-child(2) { background: var(--lime); }
+.inner { padding: 18px; display: grid; gap: 14px; }
+.inner > * { min-width: 0; margin-top: 0; margin-bottom: 0; }
+h2 { font-size: 1.45rem; line-height: 1.1; }
+h3 { font-size: 1.05rem; color: var(--blue); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.02em; }
+
+.btn { font: 800 1rem var(--font-body); padding: 0.7rem 1.3rem; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); transition: transform 0.08s ease, box-shadow 0.08s ease; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.btn.primary { background: var(--lime); }
+.btn.ghost { background: transparent; box-shadow: none; font-weight: 700; color: var(--ink-soft); border-color: var(--ink-soft); }
+.btn.ghost:hover:not(:disabled) { box-shadow: none; transform: none; background: rgba(20, 20, 20, 0.06); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.seg { display: flex; gap: 8px; }
+.seg button { flex: 1; font: 800 1rem var(--font-body); padding: 0.5rem 0; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--lime); box-shadow: 0 3px 0 var(--ink); }
+.names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 420px) { .names { grid-template-columns: minmax(0, 1fr); } }
+.names label { display: grid; gap: 4px; font: 700 0.72rem var(--font-pixel); text-transform: uppercase; color: var(--ink-soft); }
+.names input { font: 800 1rem var(--font-body); padding: 0.55rem 0.8rem; border-radius: 10px; border: 2px solid var(--ink); background: #fff; color: var(--ink); min-width: 0; width: 100%; text-transform: none; }
+.names .pn { display: flex; align-items: center; gap: 6px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid var(--ink); display: inline-block; }
+.rules { margin: 0; padding-left: 1.2rem; font-size: 0.95rem; font-weight: 600; }
+.rules li + li { margin-top: 6px; }
+.rules li::marker { font-weight: 800; color: var(--blue); }
+
+.players { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; border: 2px solid transparent; background: #fff; }
+.pl[aria-current="true"] { border-color: var(--ink); background: #f4fbc4; box-shadow: 0 3px 0 var(--ink); }
+.badge { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--ink); font: 400 1.1rem var(--font-display); border: 2.5px solid var(--ink); }
+.who { display: grid; min-width: 0; line-height: 1.25; }
+.who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small { color: var(--ink-soft); font-weight: 700; }
+.now { font: 700 0.7rem var(--font-pixel); text-transform: uppercase; color: var(--lime); background: var(--ink); border-radius: 999px; padding: 4px 10px; }
+
+.roller { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.die { width: 70px; height: 70px; background: #fff; border: 2.5px solid var(--ink); border-radius: 15px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 9px; gap: 2px; box-shadow: 0 4px 0 var(--ink); flex: none; }
+.die i { border-radius: 50%; }
+.die i.on { background: var(--ink); }
+.rollctl { display: grid; gap: 8px; flex: 1; min-width: 160px; }
+#status { margin: 0; background: var(--sticky); border: 2px solid var(--ink); padding: 8px 14px 10px; font: 700 1.3rem/1.2 var(--font-hand); transform: rotate(-0.8deg); box-shadow: 3px 5px 0 rgba(20, 20, 20, 0.16); min-height: 3.4em; }
+.log { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; color: var(--ink-soft); font-size: 0.9rem; font-weight: 600; }
+.log li:first-child { color: var(--ink); font-weight: 800; }
+.log li::before { content: "› "; font-weight: 800; color: var(--blue); }
+
+.fx { margin: 0; display: grid; gap: 10px; }
+.fx dt { font: 700 0.72rem var(--font-pixel); text-transform: uppercase; color: var(--ink-soft); }
+.fx dd { margin: 2px 0 0; font: 700 0.92rem var(--font-mono); overflow-x: auto; }
+
+/* Dialog */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(16, 32, 80, 0.55); display: grid; place-items: center; overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.qcard { width: min(100%, 580px); max-height: 100%; overflow-y: auto; box-shadow: 0 22px 44px rgba(10, 20, 60, 0.5); }
+.qmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 700; font-size: 0.9rem; color: var(--ink-soft); }
+.chip { font: 700 0.72rem/1 var(--font-pixel); text-transform: uppercase; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 12px; }
+.chip[data-l="1"] { background: var(--sky-blue); }
+.chip[data-l="2"] { background: var(--lime); }
+.chip[data-l="3"] { background: #ff9bd0; }
+.stakes { margin: 0; font-weight: 800; background: var(--sticky); border: 2px solid var(--ink); border-radius: 10px; padding: 8px 12px; }
+.qtext { margin: 0; font-size: 1.25rem; line-height: 1.45; font-weight: 700; }
+.opts { display: grid; gap: 10px; }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left; padding: 11px 14px; border-radius: 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font: 800 1.05rem var(--font-body); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.opt:hover:not(:disabled) { transform: translateY(-1px); background: #f6fbd2; }
+.opt b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--lime); border: 2px solid var(--ink); font: 700 0.8rem var(--font-pixel); }
+.opt .mark { font: 700 0.72rem var(--font-pixel); text-transform: uppercase; font-style: normal; }
+.opt:disabled { cursor: default; color: var(--ink); box-shadow: none; transform: translateY(3px); }
+.opt.correct { background: #cdf2a6; }
+.opt.correct .mark { color: var(--good); }
+.opt.wrong { background: #ffc9e2; }
+.opt.wrong .mark { color: var(--bad); }
+.hint { border-top: 2px dashed rgba(20, 20, 20, 0.25); padding-top: 10px; }
+.hint summary { cursor: pointer; font-weight: 800; color: var(--blue); }
+.feedback { border-top: 2px dashed rgba(20, 20, 20, 0.25); padding-top: 14px; }
+.feedback { display: grid; gap: 10px; justify-items: start; }
+.fb-title { margin: 0; font: 400 1.5rem var(--font-display); font-style: italic; }
+.fb-title.ok { color: var(--good); }
+.fb-title.no { color: var(--bad); }
+.feedback p { margin: 0; font-weight: 600; }
+.win h2 { font-size: 2.2rem; font-style: italic; color: var(--blue); }
+.rank { margin: 0; padding-left: 1.4rem; display: grid; gap: 4px; font-weight: 600; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 12px; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 70; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .token, .btn { transition: none; } #confetti { display: none; } }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="hill h1"></div><div class="hill h2"></div>
+</div>
+
+<main class="wrap">
+  <header class="top">
+    <div>
+      <span class="pill">Matematika · Game kelas</span>
+      <h1>Ular Tangga!</h1>
+      <p class="sub"><mark>Barisan</mark> <span>&amp;</span> <span>Deret</span></p>
+      <p class="lede">Lempar dadu, jawab soal dengan benar, baru bidakmu boleh jalan.</p>
+    </div>
+    <div class="deco">
+      <svg class="doodle" viewBox="0 0 90 90" aria-hidden="true">
+        <g fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="45" cy="45" r="9" fill="#e4f26b"/>
+          <circle cx="45" cy="23" r="12"/><circle cx="64" cy="34" r="12"/><circle cx="64" cy="56" r="12"/>
+          <circle cx="45" cy="67" r="12"/><circle cx="26" cy="56" r="12"/><circle cx="26" cy="34" r="12"/>
+        </g>
+        <path d="M80 8 Q80 18 90 18 Q80 18 80 28 Q80 18 70 18 Q80 18 80 8Z" fill="#141414"/>
+      </svg>
+      <div class="sticky">Salah jawab =<br>bidak diam!</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section aria-label="Papan permainan">
+      <div class="frame">
+        <div class="board" id="board">
+          <div class="grid" id="grid"></div>
+          <svg id="overlay" viewBox="0 0 600 600" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="ledge"><span>Garis mulai</span></div>
+      <ul class="legend" aria-label="Keterangan papan">
+        <li><span class="sw l1"></span>Petak 1–33: mudah</li>
+        <li><span class="sw l2"></span>34–66: sedang</li>
+        <li><span class="sw l3"></span>67–99: sulit</li>
+        <li>Tangga: petak 3, 8, 28, 36, 51, 71, 79</li>
+        <li>Ular: petak 17, 33, 48, 62, 64, 74, 88, 95, 99</li>
+      </ul>
+    </section>
+
+    <aside class="panel">
+      <section id="setup" class="window" aria-labelledby="setup-h">
+        <div class="bar"><span class="pill">Pengaturan</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="inner">
+          <h2 id="setup-h">Siapa yang bermain?</h2>
+          <div class="seg" id="seg" role="group" aria-label="Jumlah pemain">
+            <button type="button" data-count="2" aria-pressed="true">2 pemain</button>
+            <button type="button" data-count="3" aria-pressed="false">3 pemain</button>
+            <button type="button" data-count="4" aria-pressed="false">4 pemain</button>
+          </div>
+          <div class="names" id="names"></div>
+          <button type="button" class="btn primary" id="start">Mulai bermain</button>
+          <h3>Cara main</h3>
+          <ol class="rules">
+            <li>Lempar dadu. Mata dadu menentukan petak tujuan. Kalau melewati petak 100, bidak memantul mundur.</li>
+            <li>Sebelum bidak jalan, kamu harus menjawab satu soal pilihan ganda (A sampai E). Makin jauh petak tujuan, makin sulit soalnya.</li>
+            <li><strong>Jawab benar:</strong> bidak maju ke petak tujuan dan kamu dapat poin. Berhenti di kaki tangga berarti naik, berhenti di kepala ular berarti meluncur turun.</li>
+            <li><strong>Jawab salah:</strong> bidak tidak bisa jalan dan tetap di petak semula. Giliran pindah ke pemain berikutnya.</li>
+            <li>Pemain pertama yang tepat tiba di petak 100 menang.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="hud" class="window" hidden aria-label="Jalannya permainan">
+        <div class="bar"><span class="pill">Permainan</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="inner">
+          <ul class="players" id="players"></ul>
+          <div class="roller">
+            <div class="die" id="die" role="img" aria-label="Dadu belum dilempar"></div>
+            <div class="rollctl">
+              <button type="button" class="btn primary" id="roll">Lempar dadu</button>
+            </div>
+          </div>
+          <p id="status" role="status"></p>
+          <h3>Catatan</h3>
+          <ul class="log" id="log"></ul>
+          <button type="button" class="btn ghost" id="restart">Mulai ulang</button>
+        </div>
+      </section>
+
+      <details class="window" id="fx-card">
+        <summary class="bar"><span class="pill">Contekan rumus</span><span class="dots"><i></i><i></i><i></i></span></summary>
+        <div class="inner" id="fx-main"></div>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<div class="overlay" id="modal" hidden>
+  <div class="qcard window" role="dialog" aria-modal="true" aria-labelledby="q-text">
+    <div class="bar"><span class="pill">Soal</span><span class="dots"><i></i><i></i><i></i></span></div>
+    <div class="inner">
+      <div class="qmeta"><span class="chip" id="q-level"></span><span id="q-topic"></span><span id="q-who"></span></div>
+      <p class="stakes" id="q-stakes"></p>
+      <p class="qtext" id="q-text"></p>
+      <div class="opts" id="opts"></div>
+      <details class="hint"><summary>Lihat rumus</summary><div id="fx-modal"></div></details>
+      <div class="feedback" id="feedback" hidden>
+        <p class="fb-title" id="fb-title"></p>
+        <p id="fb-why"></p>
+        <p id="fb-result"></p>
+        <button type="button" class="btn primary" id="next">Lanjut</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="winmodal" hidden>
+  <div class="qcard window win" role="dialog" aria-modal="true" aria-labelledby="win-h">
+    <div class="bar"><span class="pill">Selesai</span><span class="dots"><i></i><i></i><i></i></span></div>
+    <div class="inner">
+      <h2 id="win-h"></h2>
+      <p id="win-sub"></p>
+      <ol class="rank" id="rank"></ol>
+      <div class="btnrow">
+        <button type="button" class="btn primary" id="again">Main lagi</button>
+        <button type="button" class="btn" id="change">Ganti pemain</button>
+        <button type="button" class="btn ghost" id="cheer">Confetti lagi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  'use strict';
+
+  var N = 100;
+  var PTS = { 1: 10, 2: 15, 3: 20 };
+  var LEVELS = { 1: 'Mudah', 2: 'Sedang', 3: 'Sulit' };
+  var LADDERS = { 3: 22, 8: 30, 28: 55, 36: 57, 51: 72, 71: 92, 79: 97 };
+  var SNAKES = { 17: 4, 33: 13, 48: 26, 62: 19, 64: 43, 74: 53, 88: 67, 95: 75, 99: 78 };
+  var COLORS = ['#ffd23f', '#5aa5ff', '#ff7ac6', '#7bd36b'];
+
+  var FORMULAS =
+    '<dl class="fx">' +
+    '<dt>Barisan aritmetika</dt><dd>U<sub>n</sub> = a + (n − 1)b</dd>' +
+    '<dt>Deret aritmetika</dt><dd>S<sub>n</sub> = n/2 · (2a + (n − 1)b)</dd>' +
+    '<dt>Barisan geometri</dt><dd>U<sub>n</sub> = a · r<sup>n−1</sup></dd>' +
+    '<dt>Deret geometri</dt><dd>S<sub>n</sub> = a(r<sup>n</sup> − 1)/(r − 1), untuk r &gt; 1<br>S<sub>n</sub> = a(1 − r<sup>n</sup>)/(1 − r), untuk r &lt; 1</dd>' +
+    '<dt>Deret geometri tak hingga</dt><dd>S<sub>∞</sub> = a/(1 − r), untuk −1 &lt; r &lt; 1</dd>' +
+    '<dt>Suku tengah</dt><dd>U<sub>t</sub> = (a + U<sub>n</sub>)/2</dd>' +
+    '<dt>Sisipan k bilangan (aritmetika)</dt><dd>b′ = b/(k + 1)</dd>' +
+    '</dl>';
+
+  // Soal: o[0] selalu jawaban benar, urutan diacak saat ditampilkan.
+  var Q = [
+    // Level 1: mudah
+    { l: 1, topic: 'Barisan aritmetika', q: 'Suku ke-10 dari barisan 2, 5, 8, 11, ... adalah ...', o: ['29', '32', '26', '31'], why: 'Diketahui a = 2 dan b = 3. U<sub>10</sub> = 2 + 9 × 3 = 29.' },
+    { l: 1, topic: 'Barisan geometri', q: 'Dua suku berikutnya dari barisan 3, 6, 12, 24, ... adalah ...', o: ['48 dan 96', '36 dan 48', '48 dan 72', '30 dan 36'], why: 'Rasio r = 2, jadi setiap suku dikali 2: 24 × 2 = 48, lalu 48 × 2 = 96.' },
+    { l: 1, topic: 'Barisan aritmetika', q: 'Beda dari barisan 7, 12, 17, 22, ... adalah ...', o: ['5', '4', '6', '7'], why: 'Beda adalah selisih dua suku berurutan: 12 − 7 = 5.' },
+    { l: 1, topic: 'Barisan geometri', q: 'Rasio dari barisan 5, 10, 20, 40, ... adalah ...', o: ['2', '5', '10', '4'], why: 'Rasio adalah hasil bagi dua suku berurutan: 10 ÷ 5 = 2.' },
+    { l: 1, topic: 'Deret aritmetika', q: 'Jumlah deret 1 + 2 + 3 + ... + 10 adalah ...', o: ['55', '45', '50', '60'], why: 'S<sub>10</sub> = 10/2 × (1 + 10) = 5 × 11 = 55.' },
+    { l: 1, topic: 'Rumus dasar', q: 'Rumus suku ke-n barisan aritmetika adalah ...', o: ['U<sub>n</sub> = a + (n − 1)b', 'U<sub>n</sub> = a · r<sup>n−1</sup>', 'U<sub>n</sub> = a + nb', 'U<sub>n</sub> = n/2 · (a + b)'], why: 'Dari suku pertama a, kita menambah beda b sebanyak (n − 1) kali. Rumus a · r<sup>n−1</sup> milik barisan geometri.' },
+    { l: 1, topic: 'Barisan geometri', q: 'Suku ke-5 barisan geometri dengan a = 3 dan r = 2 adalah ...', o: ['48', '30', '96', '24'], why: 'U<sub>5</sub> = 3 × 2<sup>4</sup> = 3 × 16 = 48.' },
+    { l: 1, topic: 'Barisan aritmetika', q: 'Suku ke-6 dari barisan 20, 17, 14, 11, ... adalah ...', o: ['5', '2', '8', '6'], why: 'Bedanya b = −3. U<sub>6</sub> = 20 + 5 × (−3) = 5.' },
+    { l: 1, topic: 'Mengenali barisan', q: 'Manakah yang merupakan barisan aritmetika?', o: ['3, 7, 11, 15, ...', '2, 4, 8, 16, ...', '1, 4, 9, 16, ...', '1, 2, 4, 7, ...'], why: 'Hanya 3, 7, 11, 15 yang selisihnya tetap (4). Barisan 2, 4, 8, 16 berpola kali 2, jadi geometri.' },
+
+    // Level 2: sedang
+    { l: 2, topic: 'Barisan geometri', q: 'Suku ke-8 barisan geometri 2, 6, 18, 54, ... adalah ...', o: ['4.374', '1.458', '13.122', '4.122'], why: 'Rasio r = 3. U<sub>8</sub> = 2 × 3<sup>7</sup> = 2 × 2.187 = 4.374.' },
+    { l: 2, topic: 'Deret aritmetika', q: 'Jumlah 10 suku pertama deret 3 + 7 + 11 + ... adalah ...', o: ['210', '200', '190', '220'], why: 'Dengan a = 3 dan b = 4: S<sub>10</sub> = 10/2 × (2·3 + 9·4) = 5 × 42 = 210.' },
+    { l: 2, topic: 'Barisan aritmetika', q: 'Pada barisan aritmetika diketahui U<sub>3</sub> = 11 dan U<sub>7</sub> = 27. Suku ke-10 adalah ...', o: ['39', '43', '35', '41'], why: 'U<sub>7</sub> − U<sub>3</sub> = 4b = 16, jadi b = 4. Lalu a = 11 − 2 × 4 = 3. U<sub>10</sub> = 3 + 9 × 4 = 39.' },
+    { l: 2, topic: 'Deret geometri', q: 'Jumlah 6 suku pertama deret 2 + 4 + 8 + ... adalah ...', o: ['126', '128', '124', '252'], why: 'S<sub>6</sub> = 2(2<sup>6</sup> − 1)/(2 − 1) = 2 × 63 = 126.' },
+    { l: 2, topic: 'Deret aritmetika', q: 'Jumlah semua bilangan kelipatan 3 antara 1 dan 50 adalah ...', o: ['408', '400', '396', '420'], why: 'Barisan 3, 6, ..., 48 punya 16 suku. S<sub>16</sub> = 16/2 × (3 + 48) = 8 × 51 = 408.' },
+    { l: 2, topic: 'Barisan geometri', q: 'Pada barisan geometri diketahui U<sub>2</sub> = 6 dan U<sub>5</sub> = 48. Suku ke-6 adalah ...', o: ['96', '90', '192', '72'], why: 'U<sub>5</sub> ÷ U<sub>2</sub> = r<sup>3</sup> = 8, jadi r = 2 dan a = 3. U<sub>6</sub> = 3 × 2<sup>5</sup> = 96.' },
+    { l: 2, topic: 'Barisan aritmetika', q: 'Banyak suku pada barisan 4, 7, 10, ..., 40 adalah ...', o: ['13', '12', '14', '11'], why: '40 = 4 + (n − 1) × 3, jadi n − 1 = 12 dan n = 13.' },
+    { l: 2, topic: 'Sisipan', q: 'Antara 4 dan 24 disisipkan 3 bilangan sehingga terbentuk barisan aritmetika. Beda barisan baru adalah ...', o: ['5', '4', '6', '7'], why: 'Barisan baru punya 5 suku: 24 = 4 + 4b, jadi b = 5. Barisannya 4, 9, 14, 19, 24.' },
+    { l: 2, topic: 'Barisan aritmetika', q: 'Pada barisan 100, 90, 80, ... suku ke berapakah yang bernilai 0?', o: ['11', '10', '12', '9'], why: '0 = 100 + (n − 1)(−10), jadi n − 1 = 10 dan n = 11.' },
+
+    // Level 3: sulit
+    { l: 3, topic: 'Deret tak hingga', q: 'Jumlah tak hingga deret 8 + 4 + 2 + 1 + ... adalah ...', o: ['16', '15', '32', '12'], why: 'Dengan a = 8 dan r = 1/2: S<sub>∞</sub> = 8/(1 − 1/2) = 16.' },
+    { l: 3, topic: 'Un dari Sn', q: 'Jumlah n suku pertama suatu deret adalah S<sub>n</sub> = 2n<sup>2</sup> + 3n. Suku ke-5 deret itu adalah ...', o: ['21', '65', '17', '25'], why: 'U<sub>5</sub> = S<sub>5</sub> − S<sub>4</sub> = 65 − 44 = 21.' },
+    { l: 3, topic: 'Deret aritmetika', q: 'Jumlah semua bilangan asli kelipatan 4 yang kurang dari 100 adalah ...', o: ['1.200', '1.250', '1.300', '1.150'], why: 'Barisan 4, 8, ..., 96 punya 24 suku. S<sub>24</sub> = 24/2 × (4 + 96) = 12 × 100 = 1.200.' },
+    { l: 3, topic: 'Barisan geometri', q: 'Barisan geometri bersuku positif memiliki U<sub>3</sub> = 12 dan U<sub>5</sub> = 48. Suku ke-7 adalah ...', o: ['192', '96', '144', '384'], why: 'U<sub>5</sub> ÷ U<sub>3</sub> = r<sup>2</sup> = 4, jadi r = 2. U<sub>7</sub> = U<sub>5</sub> × r<sup>2</sup> = 48 × 4 = 192.' },
+    { l: 3, topic: 'Deret tak hingga', q: 'Deret geometri tak hingga mempunyai jumlah 12 dan suku pertama 4. Rasionya adalah ...', o: ['2/3', '1/3', '3/4', '1/2'], why: '12 = 4/(1 − r), jadi 1 − r = 1/3 dan r = 2/3.' },
+    { l: 3, topic: 'Pemantulan bola', q: 'Bola dijatuhkan dari ketinggian 10 m dan setiap kali memantul mencapai 3/5 tinggi sebelumnya. Panjang seluruh lintasan bola sampai berhenti adalah ...', o: ['40 m', '25 m', '30 m', '50 m'], why: 'Turun pertama 10 m. Tinggi pantulan: 6 + 3,6 + ... = 6/(1 − 3/5) = 15 m, dan jarak ini ditempuh dua kali (naik dan turun). Total = 10 + 2 × 15 = 40 m.' },
+    { l: 3, topic: 'Sisipan', q: 'Antara 2 dan 162 disisipkan 3 bilangan sehingga terbentuk barisan geometri positif. Bilangan terbesar yang disisipkan adalah ...', o: ['54', '18', '81', '48'], why: 'Ada 5 suku: 162 = 2 · r<sup>4</sup>, jadi r<sup>4</sup> = 81 dan r = 3. Barisannya 2, 6, 18, 54, 162.' },
+    { l: 3, topic: 'Barisan aritmetika', q: 'Suku pertama yang lebih dari 100 pada barisan 5, 8, 11, 14, ... adalah ...', o: ['101', '98', '104', '100'], why: 'U<sub>n</sub> = 3n + 2. Syarat 3n + 2 &gt; 100 memberi n &gt; 32,67, jadi n = 33 dan U<sub>33</sub> = 101.' },
+    { l: 3, topic: 'Deret aritmetika', q: 'Pada deret aritmetika diketahui S<sub>5</sub> = 40 dan S<sub>10</sub> = 155. Suku ke-20 adalah ...', o: ['59', '62', '57', '61'], why: 'S<sub>5</sub> memberi a + 2b = 8. S<sub>10</sub> memberi 2a + 9b = 31. Maka b = 3 dan a = 2. U<sub>20</sub> = 2 + 19 × 3 = 59.' }
+  ];
+
+
+  // Pengecoh kelima untuk setiap soal (urutan sama dengan Q), supaya opsi menjadi A sampai E.
+  var EXTRA = ['27', '48 dan 192', '3', '8', '65', 'U<sub>n</sub> = a · b<sup>n</sup>', '45', '3', '2, 3, 5, 8, ...',
+    '6.561', '230', '37', '130', '416', '144', '15', '3', '8',
+    '24', '23', '1.100', '768', '3/5', '35 m', '27', '102', '64'];
+  Q.forEach(function (q, i) { q.o.push(EXTRA[i]); });
+
+
+  Q.push(
+    { l: 1, topic: 'Barisan aritmetika', q: 'Suku ke-12 dari barisan 1, 4, 7, 10, ... adalah ...', o: ['34', '37', '31', '36', '30'], why: 'Diketahui a = 1 dan b = 3. U<sub>12</sub> = 1 + 11 × 3 = 34.' },
+    { l: 1, topic: 'Barisan geometri', q: 'Suku ke-6 dari barisan geometri 1, 3, 9, ... adalah ...', o: ['243', '729', '81', '162', '216'], why: 'Rasio r = 3. U<sub>6</sub> = 1 × 3<sup>5</sup> = 243.' },
+    { l: 1, topic: 'Deret aritmetika', q: 'Jumlah deret 2 + 4 + 6 + 8 + 10 adalah ...', o: ['30', '28', '32', '20', '36'], why: 'S<sub>5</sub> = 5/2 × (2 + 10) = 30.' },
+    { l: 1, topic: 'Pola barisan', q: 'Suku berikutnya dari barisan 1, 1, 2, 3, 5, 8, ... adalah ...', o: ['13', '11', '12', '14', '16'], why: 'Setiap suku adalah jumlah dua suku sebelumnya: 5 + 8 = 13. Ini barisan Fibonacci, bukan aritmetika atau geometri.' },
+    { l: 1, topic: 'Barisan aritmetika', q: 'Pada barisan aritmetika diketahui a = 5 dan b = 4. Suku ke-4 adalah ...', o: ['17', '13', '21', '20', '16'], why: 'U<sub>4</sub> = 5 + 3 × 4 = 17.' },
+
+    { l: 2, topic: 'Deret aritmetika', q: 'Jumlah 8 suku pertama deret 5 + 8 + 11 + ... adalah ...', o: ['124', '116', '132', '120', '112'], why: 'S<sub>8</sub> = 8/2 × (2·5 + 7·3) = 4 × 31 = 124.' },
+    { l: 2, topic: 'Barisan geometri', q: 'Suku ke-7 dari barisan geometri 5, 10, 20, ... adalah ...', o: ['320', '640', '160', '315', '350'], why: 'Rasio r = 2. U<sub>7</sub> = 5 × 2<sup>6</sup> = 320.' },
+    { l: 2, topic: 'Suku tengah', q: 'Suku tengah barisan aritmetika 3, 7, 11, ..., 43 adalah ...', o: ['23', '21', '25', '24', '22'], why: 'U<sub>t</sub> = (a + U<sub>n</sub>)/2 = (3 + 43)/2 = 23.' },
+    { l: 2, topic: 'Deret geometri', q: 'Jumlah 5 suku pertama deret 3 + 6 + 12 + ... adalah ...', o: ['93', '96', '90', '48', '189'], why: 'S<sub>5</sub> = 3(2<sup>5</sup> − 1)/(2 − 1) = 3 × 31 = 93.' },
+    { l: 2, topic: 'Barisan aritmetika', q: 'Pada barisan aritmetika diketahui U<sub>4</sub> = 14 dan b = 3. Suku ke-9 adalah ...', o: ['29', '32', '26', '27', '35'], why: 'U<sub>9</sub> = U<sub>4</sub> + 5b = 14 + 15 = 29.' },
+
+    { l: 3, topic: 'Deret tak hingga', q: 'Jumlah tak hingga deret 9 + 3 + 1 + 1/3 + ... adalah ...', o: ['13,5', '12', '18', '10', '27'], why: 'Dengan a = 9 dan r = 1/3: S<sub>∞</sub> = 9/(1 − 1/3) = 9 × 3/2 = 13,5.' },
+    { l: 3, topic: 'Tiga bilangan', q: 'Tiga bilangan membentuk barisan aritmetika dengan jumlah 21 dan hasil kali 315. Bilangan terbesarnya adalah ...', o: ['9', '11', '8', '10', '12'], why: 'Misalkan bilangannya 7 − d, 7, 7 + d. Hasil kali 7(49 − d<sup>2</sup>) = 315 memberi d<sup>2</sup> = 4, jadi d = 2 dan bilangannya 5, 7, 9.' },
+    { l: 3, topic: 'Beda dari Sn', q: 'Jumlah n suku pertama suatu barisan adalah S<sub>n</sub> = n<sup>2</sup> + 2n. Beda barisan tersebut adalah ...', o: ['2', '1', '3', '4', '5'], why: 'U<sub>1</sub> = S<sub>1</sub> = 3 dan U<sub>2</sub> = S<sub>2</sub> − S<sub>1</sub> = 8 − 3 = 5. Bedanya 5 − 3 = 2.' },
+    { l: 3, topic: 'Soal cerita geometri', q: 'Seutas tali dipotong menjadi 5 bagian yang panjangnya membentuk barisan geometri. Bagian terpendek 4 cm dan terpanjang 64 cm. Panjang tali semula adalah ...', o: ['124 cm', '132 cm', '100 cm', '116 cm', '128 cm'], why: '64 = 4 · r<sup>4</sup>, jadi r<sup>4</sup> = 16 dan r = 2. Panjang tali = 4 + 8 + 16 + 32 + 64 = 124 cm.' },
+    { l: 3, topic: 'Soal cerita aritmetika', q: 'Seorang pemain mendapat 5 poin di putaran pertama, dan setiap putaran berikutnya mendapat 3 poin lebih banyak dari sebelumnya. Total poin setelah 12 putaran adalah ...', o: ['258', '246', '270', '252', '264'], why: 'S<sub>12</sub> = 12/2 × (2·5 + 11·3) = 6 × 43 = 258.' }
+  );
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 60) : ms); }); }
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function levelOf(n) { return n <= 33 ? 1 : n <= 66 ? 2 : 3; }
+
+  var state = { players: [], turn: 0, busy: false, playing: false, over: false, log: [], count: 2, names: [] };
+  var used = new Set();
+  var tokenEls = [];
+
+  // ---------- Papan ----------
+  function cellXY(n) {
+    var i = n - 1, rb = Math.floor(i / 10), k = i % 10;
+    var col = rb % 2 === 0 ? k : 9 - k;
+    return [(col + 0.5) / 10, (9 - rb + 0.5) / 10];
+  }
+  function pt(n) { var c = cellXY(n); return [c[0] * 600, c[1] * 600]; }
+
+  function buildGrid() {
+    var html = '';
+    for (var r = 0; r < 10; r++) {
+      var rb = 9 - r;
+      for (var c = 0; c < 10; c++) {
+        var num = rb * 10 + (rb % 2 === 0 ? c + 1 : 10 - c);
+        var fin = num === N;
+        html += '<div class="cell l' + levelOf(num) + (fin ? ' fin' : '') + '"><span class="n">' + (fin ? '★ ' : '') + num + '</span>' + (fin ? '<span class="tag">Finish</span>' : '') + '</div>';
+      }
+    }
+    $('grid').innerHTML = html;
+  }
+
+  function drawOverlay() {
+    var s = '<defs><filter id="chalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter></defs>';
+    s += '<g filter="url(#chalk)" fill="none" stroke-linecap="round" stroke-linejoin="round">';
+    Object.keys(LADDERS).forEach(function (k) {
+      var a = pt(+k), b = pt(LADDERS[k]);
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      var ux = dx / len, uy = dy / len, nx = -uy * 7, ny = ux * 7;
+      s += '<line class="lad" x1="' + (a[0] + nx) + '" y1="' + (a[1] + ny) + '" x2="' + (b[0] + nx) + '" y2="' + (b[1] + ny) + '"/>';
+      s += '<line class="lad" x1="' + (a[0] - nx) + '" y1="' + (a[1] - ny) + '" x2="' + (b[0] - nx) + '" y2="' + (b[1] - ny) + '"/>';
+      var steps = Math.max(3, Math.floor(len / 20));
+      for (var i = 1; i <= steps; i++) {
+        var t = i / (steps + 1), cx = a[0] + dx * t, cy = a[1] + dy * t;
+        s += '<line class="rung" x1="' + (cx + nx) + '" y1="' + (cy + ny) + '" x2="' + (cx - nx) + '" y2="' + (cy - ny) + '"/>';
+      }
+    });
+    Object.keys(SNAKES).forEach(function (k) {
+      var a = pt(+k), b = pt(SNAKES[k]);
+      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+      var nx = -dy / len, ny = dx / len, d = '';
+      var waves = Math.max(1, Math.round(len / 80));
+      for (var i = 0; i <= 60; i++) {
+        var t = i / 60, off = Math.sin(t * Math.PI * 2 * waves) * 9;
+        var x = a[0] + dx * t + nx * off, y = a[1] + dy * t + ny * off;
+        d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+      }
+      s += '<path class="snk" d="' + d + '"/><path class="snk-dots" d="' + d + '"/>';
+      s += '<circle class="snk-head" cx="' + a[0] + '" cy="' + a[1] + '" r="8"/>';
+      s += '<circle class="snk-eye" cx="' + (a[0] - 3) + '" cy="' + (a[1] - 2) + '" r="1.6"/><circle class="snk-eye" cx="' + (a[0] + 3) + '" cy="' + (a[1] - 2) + '" r="1.6"/>';
+    });
+    s += '</g>';
+    $('overlay').innerHTML = s;
+  }
+
+  // ---------- Bidak ----------
+  function buildTokens(n) {
+    var layer = $('board');
+    tokenEls.forEach(function (el) { el.remove(); });
+    tokenEls = [];
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement('div');
+      el.className = 'token';
+      el.style.setProperty('--c', COLORS[i]);
+      el.textContent = String(i + 1);
+      layer.appendChild(el);
+      tokenEls.push(el);
+    }
+  }
+  function layoutTokens() {
+    var groups = {};
+    state.players.forEach(function (p, i) { (groups[p.pos] = groups[p.pos] || []).push(i); });
+    var OFF = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+    state.players.forEach(function (p, i) {
+      var el = tokenEls[i];
+      if (!el) return;
+      el.setAttribute('aria-label', 'Bidak ' + (p.name || 'pemain ' + (i + 1)));
+      if (p.pos === 0) {
+        el.style.left = (9 + i * 8.5) + '%';
+        el.style.top = 'calc(100% + 34px)';
+      } else {
+        var c = cellXY(p.pos), shared = groups[p.pos].length > 1, o = shared ? OFF[i] : [0, 0];
+        el.style.left = (c[0] * 100 + o[0] * 1.7) + '%';
+        el.style.top = (c[1] * 100 + o[1] * 1.7) + '%';
+      }
+      el.classList.toggle('active', state.playing && !state.over && i === state.turn);
+    });
+  }
+
+  // ---------- Dadu ----------
+  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function buildDie() { $('die').innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>'; }
+  function showFace(v, announce) {
+    var pips = $('die').children;
+    for (var i = 0; i < 9; i++) pips[i].classList.toggle('on', PIPS[v].indexOf(i) !== -1);
+    if (announce) $('die').setAttribute('aria-label', 'Hasil dadu: ' + v);
+  }
+
+  // ---------- Tampilan ----------
+  function say(t) { $('status').textContent = t; }
+  function addLog(t) {
+    state.log.unshift(t);
+    state.log = state.log.slice(0, 5);
+    $('log').innerHTML = state.log.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+  }
+  function renderPlayers() {
+    $('players').innerHTML = state.players.map(function (p, i) {
+      var cur = state.playing && !state.over && i === state.turn;
+      return '<li class="pl" style="--c:' + COLORS[i] + '"' + (cur ? ' aria-current="true"' : '') + '>' +
+        '<span class="badge">' + (i + 1) + '</span>' +
+        '<span class="who"><strong>' + esc(p.name) + '</strong><small>' + (p.pos === 0 ? 'Di garis mulai' : 'Petak ' + p.pos) + ' · ' + p.score + ' poin</small></span>' +
+        (cur ? '<span class="now">Giliran</span>' : '') + '</li>';
+    }).join('');
+  }
+
+  // ---------- Setup ----------
+  function buildNames() {
+    var html = '';
+    for (var i = 0; i < 4; i++) {
+      html += '<label id="lab' + i + '" for="pname' + i + '" ' + (i >= state.count ? 'hidden' : '') + '><span class="pn"><span class="dot" style="--c:' + COLORS[i] + '"></span>Pemain ' + (i + 1) + '</span>' +
+        '<input id="pname' + i + '" type="text" maxlength="14" placeholder="Pemain ' + (i + 1) + '" autocomplete="off"></label>';
+    }
+    $('names').innerHTML = html;
+  }
+  function setCount(n) {
+    state.count = n;
+    Array.prototype.forEach.call($('seg').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.count === n)); });
+    for (var i = 0; i < 4; i++) $('lab' + i).hidden = i >= n;
+    previewPlayers();
+  }
+  function previewPlayers() {
+    state.players = [];
+    for (var i = 0; i < state.count; i++) state.players.push({ name: '', pos: 0, score: 0 });
+    state.playing = false;
+    buildTokens(state.count);
+    layoutTokens();
+  }
+  function toSetup() {
+    state.playing = false; state.over = false; state.busy = false;
+    $('hud').hidden = true;
+    $('setup').hidden = false;
+    $('winmodal').hidden = true;
+    document.querySelector('main').inert = false;
+    previewPlayers();
+  }
+
+  function startGame(names) {
+    used.clear();
+    state.names = names;
+    state.players = names.map(function (n) { return { name: n, pos: 0, score: 0 }; });
+    state.turn = 0; state.over = false; state.busy = false; state.playing = true; state.log = [];
+    $('log').innerHTML = '';
+    buildTokens(names.length);
+    layoutTokens();
+    $('setup').hidden = true;
+    $('hud').hidden = false;
+    $('die').setAttribute('aria-label', 'Dadu belum dilempar');
+    showFace(1, false);
+    $('roll').disabled = false; $('restart').disabled = false;
+    renderPlayers();
+    say('Giliran ' + state.players[0].name + ': lempar dadu.');
+    addLog('Permainan dimulai. Selamat bermain!');
+    $('roll').focus();
+  }
+
+  // ---------- Soal ----------
+  function pick(level) {
+    var pool = Q.filter(function (q) { return q.l === level; });
+    var avail = pool.filter(function (q) { return !used.has(q); });
+    if (!avail.length) { pool.forEach(function (q) { used.delete(q); }); avail = pool; }
+    var q = avail[rand(avail.length)];
+    used.add(q);
+    return q;
+  }
+  function openModal(el) { el.hidden = false; document.querySelector('main').inert = true; }
+  function closeModal(el) { el.hidden = true; document.querySelector('main').inert = false; }
+
+  function askQuestion(q, ctx) {
+    return new Promise(function (resolve) {
+      var opts = shuffle(q.o.map(function (t, i) { return { t: t, ok: i === 0 }; }));
+      var chip = $('q-level');
+      chip.textContent = LEVELS[ctx.level]; chip.dataset.l = ctx.level;
+      $('q-topic').textContent = q.topic;
+      $('q-who').textContent = ctx.player.name + ' · dari ' + (ctx.player.pos === 0 ? 'garis mulai' : 'petak ' + ctx.player.pos);
+      $('q-stakes').textContent = ctx.stakes;
+      $('q-text').innerHTML = q.q;
+      $('fx-modal').innerHTML = FORMULAS;
+      $('feedback').hidden = true;
+      var box = $('opts'); box.innerHTML = '';
+      var btns = [];
+      opts.forEach(function (o, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt';
+        b.innerHTML = '<b>' + 'ABCDE'[i] + '</b><span>' + o.t + '</span><em class="mark"></em>';
+        b.addEventListener('click', function () { answer(o.ok, b); });
+        box.appendChild(b); btns.push({ el: b, ok: o.ok });
+      });
+      function answer(ok, chosen) {
+        btns.forEach(function (x) {
+          x.el.disabled = true;
+          if (x.ok) { x.el.classList.add('correct'); x.el.querySelector('.mark').textContent = '✓ Benar'; }
+          else if (x.el === chosen) { x.el.classList.add('wrong'); x.el.querySelector('.mark').textContent = '✗ Salah'; }
+        });
+        var t = $('fb-title');
+        t.className = 'fb-title ' + (ok ? 'ok' : 'no');
+        t.textContent = ok ? 'Benar! +' + PTS[ctx.level] + ' poin' : 'Belum tepat';
+        $('fb-why').innerHTML = q.why;
+        $('fb-result').textContent = ctx.result(ok);
+        $('feedback').hidden = false;
+        var next = $('next');
+        next.focus();
+        next.addEventListener('click', function () { closeModal($('modal')); resolve(ok); }, { once: true });
+      }
+      openModal($('modal'));
+      btns[0].el.focus();
+      $('modal').scrollTop = 0;
+    });
+  }
+
+  // ---------- Giliran ----------
+  function computePath(pos, v) {
+    var cur = pos, dir = 1, path = [], bounced = false;
+    for (var s = 0; s < v; s++) {
+      if (cur === N) { dir = -1; bounced = true; }
+      cur += dir; path.push(cur);
+    }
+    return { path: path, bounced: bounced };
+  }
+
+  function placeText(pos) { return pos === 0 ? 'garis mulai' : 'petak ' + pos; }
+
+  async function takeTurn() {
+    if (state.busy || !state.playing || state.over) return;
+    state.busy = true;
+    $('roll').disabled = true; $('restart').disabled = true;
+    var p = state.players[state.turn];
+
+    say(p.name + ' melempar dadu...');
+    for (var i = 0; i < 9; i++) { showFace(1 + rand(6), false); await sleep(70); }
+    var v = 1 + rand(6);
+    showFace(v, true);
+
+    var mv = computePath(p.pos, v);
+    var target = mv.path[mv.path.length - 1];
+    var from = p.pos;
+    addLog(p.name + ' melempar ' + v + (mv.bounced ? ' dan memantul dari petak 100' : '') + '. Tujuan: petak ' + target + '.');
+    say(p.name + ' melempar ' + v + '. Jawab soal dulu sebelum jalan.');
+    await sleep(500);
+
+    var level = levelOf(target);
+    var lad = LADDERS[target], snk = SNAKES[target];
+    var stakes = 'Dadu ' + v + ': jawab benar untuk maju ke petak ' + target +
+      (target === N ? ' dan menang' : lad ? ', lalu naik tangga ke petak ' + lad : snk ? ', tetapi ular meluncurkanmu ke petak ' + snk : '') +
+      '. Jawab salah, bidakmu tidak bisa jalan.';
+    var ok = await askQuestion(pick(level), {
+      level: level, player: p, stakes: stakes,
+      result: function (good) {
+        if (!good) return 'Bidakmu tidak bisa jalan dan tetap di ' + placeText(from) + '. Giliran pindah ke pemain berikutnya.';
+        if (target === N) return 'Kamu maju ke petak 100 dan menang!';
+        if (lad) return 'Kamu maju ke petak ' + target + ', lalu naik tangga ke petak ' + lad + '.';
+        if (snk) return 'Kamu maju ke petak ' + target + ', tetapi ular meluncurkanmu ke petak ' + snk + '.';
+        return 'Kamu maju ke petak ' + target + '.';
+      }
+    });
+
+    if (ok) {
+      p.score += PTS[level];
+      for (var s = 0; s < mv.path.length; s++) {
+        p.pos = mv.path[s]; layoutTokens(); await sleep(230);
+      }
+      renderPlayers();
+      if (p.pos === N) { finish(p); return; }
+      if (lad) {
+        addLog(p.name + ' menjawab benar, maju ke petak ' + target + ', lalu naik tangga ke petak ' + lad + '.');
+        await sleep(400);
+        p.pos = lad; layoutTokens(); await sleep(700);
+      } else if (snk) {
+        addLog(p.name + ' menjawab benar, tetapi ular di petak ' + target + ' meluncurkannya ke petak ' + snk + '.');
+        await sleep(400);
+        p.pos = snk; layoutTokens(); await sleep(700);
+      } else {
+        addLog(p.name + ' menjawab benar dan maju ke petak ' + target + ', +' + PTS[level] + ' poin.');
+      }
+    } else {
+      addLog(p.name + ' salah menjawab. Bidak tidak bisa jalan dan tetap di ' + placeText(from) + '.');
+    }
+
+    state.turn = (state.turn + 1) % state.players.length;
+    renderPlayers(); layoutTokens();
+    say('Giliran ' + state.players[state.turn].name + ': lempar dadu.');
+    state.busy = false;
+    $('roll').disabled = false; $('restart').disabled = false;
+    $('roll').focus();
+  }
+
+  function finish(winner) {
+    state.over = true; state.busy = false;
+    layoutTokens(); renderPlayers();
+    addLog(winner.name + ' tiba di petak 100 dan menang!');
+    say(winner.name + ' menang!');
+    var ranked = state.players.slice().sort(function (a, b) {
+      if (a === winner) return -1; if (b === winner) return 1;
+      return (b.pos - a.pos) || (b.score - a.score);
+    });
+    $('win-h').textContent = winner.name + ' menang!';
+    $('win-sub').textContent = 'Tiba tepat di petak 100 dengan ' + winner.score + ' poin. Papan akhir:';
+    $('rank').innerHTML = ranked.map(function (p) {
+      return '<li><strong>' + esc(p.name) + '</strong>: petak ' + p.pos + ', ' + p.score + ' poin</li>';
+    }).join('');
+    confetti.start();
+    openModal($('winmodal'));
+    $('again').focus();
+  }
+
+  // ---------- Pasang ----------
+  // ---------- Confetti ----------
+  var confetti = (function () {
+    var cv = $('confetti'), ctx = cv.getContext('2d');
+    var parts = [], raf = 0, timers = [], rainUntil = 0, endAt = 0;
+    var COLS = ['#ffd23f', '#5aa5ff', '#ff7ac6', '#7bd36b', '#e4f26b', '#2a5bff', '#ffffff'];
+    function size() {
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    function add(x, y, angle, speed, grav) {
+      parts.push({
+        x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, g: grav,
+        w: 7 + Math.random() * 7, h: 4 + Math.random() * 6, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.35,
+        c: COLS[rand(COLS.length)], dot: Math.random() < 0.2, ph: Math.random() * 6.28, age: 0
+      });
+    }
+    function cannon(x, y, a, n, power) {
+      for (var i = 0; i < n; i++) add(x, y, a + (Math.random() - 0.5) * 0.7, power * (0.55 + Math.random() * 0.6), 0.2);
+    }
+    function frame() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      var now = performance.now();
+      if (now < rainUntil) for (var k = 0; k < 3; k++) add(Math.random() * innerWidth, -12, Math.PI / 2 + (Math.random() - 0.5) * 0.6, 1.5 + Math.random() * 2, 0.05);
+      parts = parts.filter(function (p) {
+        p.vy += p.g; p.vx *= 0.99; p.vy *= 0.995;
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.age++;
+        if (p.y > innerHeight + 30) return false;
+        ctx.save();
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.scale(1, Math.cos(p.age * 0.15 + p.ph));
+        ctx.fillStyle = p.c;
+        if (p.dot) { ctx.beginPath(); ctx.arc(0, 0, p.h * 0.6, 0, 6.28); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        return true;
+      });
+      if (parts.length || now < endAt) raf = requestAnimationFrame(frame);
+      else { raf = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+    }
+    function stop() {
+      timers.forEach(clearTimeout); timers = [];
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0; parts = []; rainUntil = 0; endAt = 0;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+    }
+    function start() {
+      stop();
+      if (reduce) return;
+      size();
+      var W = innerWidth, H = innerHeight, power = Math.max(13, Math.min(H, 900) / 38);
+      function burst() {
+        cannon(W * 0.06, H + 10, -Math.PI / 2 + 0.45, 70, power);
+        cannon(W * 0.94, H + 10, -Math.PI / 2 - 0.45, 70, power);
+      }
+      burst();
+      timers.push(setTimeout(function () { cannon(W * 0.5, H * 0.35, -Math.PI / 2, 90, power * 0.7); }, 350));
+      timers.push(setTimeout(burst, 900));
+      timers.push(setTimeout(burst, 1700));
+      rainUntil = performance.now() + 3000;
+      endAt = performance.now() + 3200;
+      raf = requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', function () { if (raf) size(); });
+    return { start: start, stop: stop };
+  })();
+
+  var confirmTimer;
+  function init() {
+    buildGrid(); drawOverlay(); buildDie(); showFace(1, false);
+    $('fx-main').innerHTML = FORMULAS;
+    buildNames();
+    previewPlayers();
+
+    $('seg').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (b) setCount(+b.dataset.count);
+    });
+    $('start').addEventListener('click', function () {
+      var names = [];
+      for (var i = 0; i < state.count; i++) {
+        var inp = $('pname' + i);
+        names.push(inp.value.trim() || inp.placeholder);
+      }
+      startGame(names);
+    });
+    $('roll').addEventListener('click', takeTurn);
+    $('restart').addEventListener('click', function (e) {
+      var b = e.currentTarget;
+      if (state.busy) return;
+      if (b.dataset.arm) {
+        clearTimeout(confirmTimer); delete b.dataset.arm; b.textContent = 'Mulai ulang';
+        toSetup();
+      } else {
+        b.dataset.arm = '1'; b.textContent = 'Yakin? Klik sekali lagi';
+        confirmTimer = setTimeout(function () { delete b.dataset.arm; b.textContent = 'Mulai ulang'; }, 3000);
+      }
+    });
+    $('again').addEventListener('click', function () {
+      confetti.stop();
+      closeModal($('winmodal'));
+      startGame(state.names);
+    });
+    $('change').addEventListener('click', function () { confetti.stop(); toSetup(); $('start').focus(); });
+    $('cheer').addEventListener('click', function () { confetti.start(); });
+  }
+  init();
+})();
+</script>
+</body>
+</html>
